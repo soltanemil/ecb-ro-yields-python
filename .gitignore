@@ -1,0 +1,16 @@
+# No data are redistributed; see the README for the sources.
+# data/external holds the Bundesbank and FRED downloads made by src/downloads.py.
+data/raw/*
+data/processed/*
+data/external/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/external/README.md
+
+# Python and tools
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.idea/
+.DS_Store

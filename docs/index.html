@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ECB Spillovers to Romanian Sovereign Yields</title>
+  <meta name="description" content="Event study of the response of Romanian government bond yields to ECB monetary policy and central bank information shocks, 2011–2025.">
+  <meta name="author" content="Emil-Chiril Soltan">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <style>
+    :root {
+      --ink: #1d2733;
+      --muted: #5f6b78;
+      --accent: #1f4e79;
+      --accent-soft: #e8eef5;
+      --rule: #dfe3e8;
+      --bg: #ffffff;
+    }
+    body { background: var(--bg); color: var(--ink); font-size: 1.04rem; line-height: 1.65; }
+    h1, h2, h3, .serif { font-family: Georgia, "Times New Roman", serif; color: var(--ink); }
+    h2 { font-size: 1.6rem; margin-top: 0.2rem; margin-bottom: 1rem; }
+    h3 { font-size: 1.15rem; margin-top: 1.4rem; }
+    a { color: var(--accent); }
+    .navbar { border-bottom: 1px solid var(--rule); background: rgba(255, 255, 255, 0.96); }
+    .navbar-brand { font-family: Georgia, serif; font-size: 1rem; color: var(--ink); }
+    .nav-link { color: var(--muted); font-size: 0.92rem; }
+    .nav-link:hover { color: var(--accent); }
+    header.hero { padding: 4.5rem 0 2.5rem; border-bottom: 1px solid var(--rule); }
+    .hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; }
+    .hero .byline { color: var(--muted); }
+    .takeaway { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 1rem 1.25rem; border-radius: 4px; }
+    section { padding: 3rem 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 4rem; }
+    .eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+    figure { margin: 1.5rem 0; }
+    figure img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+    figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; }
+    .table { font-size: 0.95rem; }
+    .table td, .table th { white-space: nowrap; }
+    .table caption { color: var(--muted); font-size: 0.88rem; }
+    .num { font-variant-numeric: tabular-nums; text-align: right; }
+    .tstat { color: var(--muted); font-size: 0.85rem; }
+    .sig { font-weight: 600; }
+    .stat-card { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.1rem; height: 100%; }
+    .stat-card .value { font-family: Georgia, serif; font-size: 1.7rem; color: var(--accent); line-height: 1.2; }
+    .stat-card .label { color: var(--muted); font-size: 0.88rem; }
+    .caveat { border-left: 3px solid #b8860b; padding-left: 1rem; margin-bottom: 1rem; }
+    footer { padding: 2.5rem 0 3rem; color: var(--muted); font-size: 0.88rem; }
+    @media (max-width: 575.98px) { .container { padding-left: 16px; padding-right: 16px; } }
+    .btn-outline-primary { --bs-btn-color: var(--accent); --bs-btn-border-color: var(--accent); --bs-btn-hover-bg: var(--accent); --bs-btn-hover-border-color: var(--accent); }
+    @media print {
+      .navbar, .btn { display: none !important; }
+      section { page-break-inside: avoid; padding: 1.5rem 0; }
+      header.hero { padding-top: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-md sticky-top">
+  <div class="container" style="max-width: 960px;">
+    <a class="navbar-brand" href="#top">ECB spillovers to Romania</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#design">Design</a></li>
+        <li class="nav-item"><a class="nav-link" href="#results">Results</a></li>
+        <li class="nav-item"><a class="nav-link" href="#robustness">Robustness</a></li>
+        <li class="nav-item"><a class="nav-link" href="#channel">Channel</a></li>
+        <li class="nav-item"><a class="nav-link" href="#limits">Limits</a></li>
+        <li class="nav-item"><a class="nav-link" href="#code">Data &amp; code</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+<div class="container" style="max-width: 960px;">
+
+  <header class="hero">
+    <div class="eyebrow mb-2">Event study · 135 ECB meetings · 2011–2025</div>
+    <h1>Monetary Policy or Information?<br>ECB Spillovers to Romanian Sovereign Yields</h1>
+    <p class="byline mt-3 mb-4">Emil-Chiril Soltan · M.Sc. Economics, University of Mannheim</p>
+    <div class="takeaway">
+      <strong>Main finding.</strong> When the ECB surprises markets with good news about the euro area
+      economy (a positive information shock), Romanian government bond yields fall at every maturity.
+      A one standard deviation positive information shock lowers the 10-year yield by about
+      <strong>2.5 bp</strong> at the first fixing. We find no statistically significant response to pure
+      monetary policy shocks: the estimates are positive but imprecise.
+    </div>
+    <div class="mt-4 d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary btn-sm" href="https://github.com/soltanemil/ecb-ro-yields-python">Code on GitHub</a>
+      <span class="btn btn-outline-secondary btn-sm disabled" aria-disabled="true">Working paper (in preparation)</span>
+    </div>
+  </header>
+
+  <section id="question">
+    <div class="eyebrow">Question</div>
+    <h2>Why Romania, and why two kinds of shock?</h2>
+    <p>
+      Romania is outside the euro area but tied to it through euro funding, non-resident holdings of
+      leu bonds and regional risk premia. ECB announcements should therefore matter for Romanian
+      yields. But an ECB surprise carries two kinds of news: about the stance of policy, and about the
+      ECB's view of the economy. Markets can read a rate hike as tighter money, or as a signal that the
+      economy is stronger than expected. These have opposite implications for risk premia.
+    </p>
+    <p class="mb-0">
+      Following <a href="https://doi.org/10.1257/mac.20180090">Jarociński and Karadi (2020)</a>, each ECB
+      surprise is split using the co-movement of interest rates and stock prices in a narrow window
+      around the announcement: rates and stocks moving in opposite directions is a
+      <em>monetary policy</em> shock, moving together is an <em>information</em> shock.
+    </p>
+  </section>
+
+  <section id="design">
+    <div class="eyebrow">Identification</div>
+    <h2>The fixing is struck before the announcement</h2>
+    <p>
+      The National Bank of Romania fixes government bond yields at 12:00 Bucharest (11:00 Frankfurt).
+      The ECB announces at 13:45 Frankfurt (14:15 since July 2022). The fixing on the announcement day
+      therefore cannot reflect the surprise, and the response is measured at the next fixing. Fixings
+      before the announcement serve as a placebo.
+    </p>
+    <figure>
+      <a href="assets/identification_timeline.png"><img src="assets/identification_timeline.png" alt="Romanian 10Y yield at four fixings around the ECB announcement of 16 March 2023, falling 15.5 bp at the first fixing after the announcement" loading="lazy"></a>
+      <figcaption>
+        Example: 16 March 2023, the ECB raised rates by 50 bp during the SVB and Credit Suisse
+        turmoil. Rates and equities both rose, a positive information shock. The Romanian 10Y yield
+        fell 15.5 bp at the first fixing after the announcement.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section id="results">
+    <div class="eyebrow">Results</div>
+    <h2>Positive information shocks lower Romanian yields; no significant response to monetary policy shocks</h2>
+
+    <h3 class="mt-0">Specification</h3>
+    <p>
+      For each of the 135 ECB meetings <em>i</em> and each maturity <em>m</em>, the change in the
+      Romanian yield is regressed on both shocks jointly:
+    </p>
+    <p class="text-center serif my-3" style="font-size: 1.1rem;">
+      Δ<i>y</i><sub><i>i</i></sub><sup><i>m</i></sup> = α<sup><i>m</i></sup> + β<sup><i>m</i></sup><sub>MP</sub> MP<sub><i>i</i></sub>
+      + β<sup><i>m</i></sup><sub>CBI</sub> CBI<sub><i>i</i></sub> + ε<sub><i>i</i></sub><sup><i>m</i></sup>
+    </p>
+    <p>
+      Δ<i>y</i> is the change in the BNR mid fixing (average of bid and ask), in basis points, from the
+      last fixing before the announcement to the first fixing after it. MP and CBI are the published
+      Jarociński–Karadi monetary policy and information shocks (median rotation), in basis points. There
+      are no other controls: the shocks are measured in a narrow intraday window and are treated as
+      exogenous to Romanian news. Standard errors are heteroskedasticity-robust; HC0 and HC3 are both
+      reported, HC3 being more conservative when a few meetings have high leverage.
+    </p>
+
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <caption>
+          Response of Romanian yields at the first fixing after the announcement, basis points per basis
+          point of shock. t-statistics below: HC0 / HC3. 135 events. Bold: significant at 5% under both.
+          Equality of the two responses is rejected at 5% at every maturity under HC0, but only at 10Y
+          under HC3.
+        </caption>
+        <thead>
+          <tr><th></th><th class="num">12M</th><th class="num">3Y</th><th class="num">5Y</th><th class="num">10Y</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Information shock</th>
+            <td class="num sig">−0.413<br><span class="tstat">(−2.56 / −2.23)</span></td>
+            <td class="num sig">−0.566<br><span class="tstat">(−2.71 / −2.37)</span></td>
+            <td class="num sig">−0.625<br><span class="tstat">(−2.74 / −2.42)</span></td>
+            <td class="num sig">−0.817<br><span class="tstat">(−3.51 / −3.06)</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Monetary policy shock</th>
+            <td class="num">0.565<br><span class="tstat">(1.57 / 1.27)</span></td>
+            <td class="num">0.705<br><span class="tstat">(1.58 / 1.28)</span></td>
+            <td class="num">0.691<br><span class="tstat">(1.55 / 1.26)</span></td>
+            <td class="num">0.714<br><span class="tstat">(1.81 / 1.47)</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Wald test β<sub>MP</sub> = β<sub>CBI</sub> <span class="tstat">(p, HC0 / HC3)</span></th>
+            <td class="num">0.043<br><span class="tstat">/ 0.098</span></td>
+            <td class="num">0.031<br><span class="tstat">/ 0.080</span></td>
+            <td class="num">0.024<br><span class="tstat">/ 0.066</span></td>
+            <td class="num">0.004<br><span class="tstat">/ 0.018</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="row g-3 my-2">
+      <div class="col-sm-4"><div class="stat-card"><div class="value">−2.5 bp</div><div class="label">10Y response to a one standard deviation (3.1 bp) information shock</div></div></div>
+      <div class="col-sm-4"><div class="stat-card"><div class="value">−2.2</div><div class="label">Peak cumulative 10Y response, about four fixings after the announcement (bp per bp)</div></div></div>
+      <div class="col-sm-4"><div class="stat-card"><div class="value">135 / 135</div><div class="label">Leave-one-out regressions in which the 10Y effect stays negative and significant</div></div></div>
+    </div>
+
+    <figure>
+      <a href="assets/baseline_results.png"><img src="assets/baseline_results.png" alt="Coefficients by maturity for six ECB shock measures; only the information shock is significant" loading="lazy"></a>
+      <figcaption>
+        Six measures of ECB news. The four Altavilla et al. (2019) dimensions (target, timing,
+        forward guidance, QE) show no significant effect; neither does the monetary policy shock. The
+        information shock is negative and significant at every maturity. 95% intervals, HC0.
+      </figcaption>
+    </figure>
+
+    <h3>The response builds over several days</h3>
+    <p>
+      In local projections the estimated 10Y response to the information shock keeps growing after the
+      first fixing, peaking around four fixings later (−2.18 bp per bp, HC3 t = −2.48) before partly
+      reversing. The first-fixing estimate therefore captures only the initial response. Later
+      horizons are estimated less precisely, as the confidence bands widen and more unrelated news
+      enters the window (h = 10: HC3 t = −1.91), so the size of the cumulative effect is uncertain.
+    </p>
+    <figure>
+      <a href="assets/dyn_local_projections.png"><img src="assets/dyn_local_projections.png" alt="Cumulative 10Y response over ten fixings: information shock peaks near minus 2.2 at h equals 4; monetary policy shock insignificant" loading="lazy"></a>
+      <figcaption>Cumulative change in the Romanian 10Y yield from the last fixing before the announcement. 95% intervals, HC3.</figcaption>
+    </figure>
+  </section>
+
+  <section id="robustness">
+    <div class="eyebrow">Robustness</div>
+    <h2>What the result survives</h2>
+    <ul>
+      <li><strong>Placebo windows.</strong> The fixing before the announcement does not respond to either shock (10Y: −0.04, t = −0.25).</li>
+      <li><strong>Single events.</strong> Dropping any one of the 135 meetings leaves the 10Y coefficient between −0.88 and −0.68, always significant.</li>
+      <li><strong>Permutation test.</strong> The (MP, CBI) pairs are reassigned at random across the 135
+        meetings, keeping each pair together so that the joint distribution of the two shocks is
+        preserved. The null hypothesis is that Romanian yield changes are unrelated to both shocks. The
+        test also assumes that meetings are exchangeable under this null, so that every reassignment is
+        equally likely. Given the differences across periods documented below, this is a substantive
+        assumption, and the permutation p-value complements the robust standard errors rather than
+        replacing them. In 10,000 permutations, the share with an absolute HC0 t-statistic on the 10Y
+        information shock at least as large as the observed one is 0.0005.</li>
+      <li><strong>Crisis periods.</strong> Excluding 2011–2012, 2020, or both, leaves the effect negative and significant (t below −3.6).</li>
+      <li><strong>US data releases.</strong> Excluding the 36 meetings with a major US release inside the window: 10Y −0.69, t = −3.56.</li>
+      <li><strong>Reimplementation.</strong> The shock decomposition, rebuilt from the raw event-study data, matches the published series with a correlation of 0.997–0.999.</li>
+    </ul>
+
+    <h3>Sensitivity to the identifying assumption</h3>
+    <p>
+      The sign restrictions do not pin down a single decomposition but a range of admissible rotations.
+      The 10Y information-shock coefficient is negative over the whole range and significant over about
+      three quarters of it; near the lower end, where most of the rate surprise is attributed to the
+      information shock, significance passes to the monetary policy shock. The simpler "poor man's"
+      split, which does not depend on the rotation, gives −0.74 (t = −3.53).
+    </p>
+    <figure>
+      <a href="assets/ext_rotation_arc.png"><img src="assets/ext_rotation_arc.png" alt="Effect of a one standard deviation shock and t-statistics across admissible rotation angles" loading="lazy"></a>
+      <figcaption>10Y response across the admissible set of rotations. The dashed line is the median rotation used in the baseline.</figcaption>
+    </figure>
+  </section>
+
+  <section id="channel">
+    <div class="eyebrow">Channel</div>
+    <h2>Consistent with lower risk premia; no response in the Romanian money market</h2>
+    <p>
+      The same information shocks raise short-term German yields, leave the German 10Y unchanged, and
+      lower Italian and Spanish 10Y yields. Romanian yields move like those of the euro area periphery.
+      This pattern is consistent with a compression in sovereign risk premia. Measured over a common daily window, the
+      Romanian–German 10Y differential falls by 0.91 bp per bp of shock (t = −4.81).
+    </p>
+    <figure>
+      <a href="assets/mechanism.png"><img src="assets/mechanism.png" alt="Response to a 1 bp information shock: German 2Y positive, German 10Y near zero, Italian, Spanish and Romanian-German differential negative" loading="lazy"></a>
+      <figcaption>Response to a 1 bp information shock. Euro area legs are intraday windows; the Romanian leg is the first fixing after the announcement. 95% intervals, HC0.</figcaption>
+    </figure>
+    <p class="mb-0">
+      The Romanian money market (ROBOR, 1M–12M) does not respond, and the leu responds only in
+      2011–2014, when it was most flexible (−2.7 bp per bp, t = −2.0). The effect therefore does not
+      appear to run through expected BNR policy rates or the exchange rate. This pattern is consistent
+      with a risk-premium channel, but the data used here do not identify it directly.
+    </p>
+  </section>
+
+  <section id="limits">
+    <div class="eyebrow">Limits</div>
+    <h2>What the evidence does not show</h2>
+    <div class="caveat"><strong>The monetary policy coefficient rests largely on one day.</strong> Without 12 March 2020 the 10Y monetary policy estimate falls from 0.71 to 0.26. The information-shock estimate changes from −0.82 to −0.68 but remains negative and statistically significant (HC3 t = −3.34).</div>
+    <div class="caveat"><strong>The effect differs across periods.</strong> The 10Y coefficient is −0.19 in 2011–2014 and −1.73 in 2022–2025; equality across regimes is rejected (p = 0.0007). The pooled estimate is an average over very different conditions.</div>
+    <div class="caveat"><strong>The window is a day long.</strong> The Romanian fixing is daily, so other news can enter the window. Domestic events such as BNR meetings are not yet controlled for, and about one in eight 10Y fixings do not change from one day to the next.</div>
+    <div class="caveat mb-0"><strong>The channel is not identified.</strong> The euro area and Romanian money-market evidence is consistent with a risk-premium channel; testing it directly would require sovereign CDS or bond-level data.</div>
+  </section>
+
+  <section id="code">
+    <div class="eyebrow">Data &amp; code</div>
+    <h2>Reproducible from raw data</h2>
+    <p>
+      The analysis is a Python pipeline of nine notebooks, from data construction to extensions. Each
+      notebook checks its estimates against the reported values and stops if they differ, and the full
+      pipeline reproduces every table exactly.
+    </p>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>Data</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>Romanian government securities fixing, 6M–10Y, daily</td><td>National Bank of Romania</td></tr>
+          <tr><td>ECB announcement surprises, intraday</td><td>Euro Area Monetary Policy Event-Study Database (Altavilla et al., 2019)</td></tr>
+          <tr><td>Monetary policy and information shocks</td><td>Jarociński and Karadi, ECB shock series update</td></tr>
+          <tr><td>ROBOR and EUR/RON, daily</td><td>National Bank of Romania, interactive database</td></tr>
+          <tr><td>German 10Y yield, daily; US release calendar</td><td>Deutsche Bundesbank; FRED</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mb-0">Raw data are not redistributed; the repository documents where to obtain each file.</p>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="container" style="max-width: 960px;">
+    <p class="mb-2"><strong class="serif" style="color: var(--ink);">References</strong></p>
+    <p class="mb-1">Altavilla, C., Brugnolini, L., Gürkaynak, R. S., Motto, R. and Ragusa, G. (2019). Measuring euro area monetary policy. <em>Journal of Monetary Economics</em>, 108, 162–179.</p>
+    <p class="mb-3">Jarociński, M. and Karadi, P. (2020). Deconstructing monetary policy surprises: the role of information shocks. <em>American Economic Journal: Macroeconomics</em>, 12(2), 1–43.</p>
+    <p class="mb-0">© 2026 Emil-Chiril Soltan</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
